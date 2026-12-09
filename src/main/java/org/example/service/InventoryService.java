@@ -2,6 +2,7 @@ package org.example.service;
 
 import org.example.model.Inventory;
 import org.example.model.Item;
+import org.example.util.InventoryException;
 
 public class InventoryService {
 
@@ -23,8 +24,24 @@ public class InventoryService {
         return inventory;
     }
 
-    public boolean unlockSlots(int amount) {
-        return inventory.unlockSlots(amount);
+    public void unlockSlots(int amount)
+            throws InventoryException {
+
+        inventory.unlockSlots(amount);
+    }
+
+    public void setAvailableSlots(int availableSlots) {
+        inventory.setAvailableSlots(availableSlots);
+    }
+
+    public void setCredits(int credits) {
+        inventory.setCredits(credits);
+    }
+
+    public void equipItem(int id)
+            throws InventoryException {
+
+        inventory.equipItem(id);
     }
 
     public int getCredits() {

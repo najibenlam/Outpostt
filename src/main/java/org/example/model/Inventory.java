@@ -3,6 +3,7 @@ package org.example.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Comparator;
+import org.example.util.InventoryException;
 
 public class Inventory {
 
@@ -14,7 +15,25 @@ public class Inventory {
 
     private int credits = 480;
 
+    private Equipment mainHand;
+
+    private Equipment offHand;
+
+    private Equipment twoHanded;
+
     private List<Item> items;
+
+    public Equipment getMainHand() {
+        return mainHand;
+    }
+
+    public Equipment getOffHand() {
+        return offHand;
+    }
+
+    public Equipment getTwoHanded() {
+        return twoHanded;
+    }
 
     public Inventory() {
         items = new ArrayList<>();
@@ -59,23 +78,33 @@ public class Inventory {
         return items.removeIf(item -> item.getId() == id);
     }
 
-    public boolean unlockSlots(int amount) {
+    public void unlockSlots(int amount)
+            throws InventoryException {
+
+        if (amount <= 0) {
+            throw new InventoryException(
+                    "Antal slots skal være større end 0."
+            );
+        }
 
         int cost = amount * 4;
 
         if (credits < cost) {
-            return false;
+            throw new InventoryException(
+                    "Ikke nok credits."
+            );
         }
 
         if (availableSlots + amount > MAX_SLOTS) {
-            return false;
+            throw new InventoryException(
+                    "Kan ikke overstige 160 slots."
+            );
         }
 
         credits -= cost;
         availableSlots += amount;
-
-        return true;
     }
+
 
     public Item findItem(String name) {
 
@@ -109,6 +138,14 @@ public class Inventory {
         return items.size();
     }
 
+    public void setAvailableSlots(int availableSlots) {
+        this.availableSlots = availableSlots;
+    }
+
+    public void setCredits(int credits) {
+        this.credits = credits;
+    }
+
     public int getAvailableSlots() {
         return availableSlots;
     }
@@ -122,6 +159,56 @@ public class Inventory {
         }
 
         return total;
+    }
+
+    public void equipItem(int id)
+            throws InventoryException {
+
+        Equipment equipment = null;
+
+        for (Item item : items) {
+
+            if (item.getId() == id &&
+                    item instanceof Equipment) {
+
+                equipment = (Equipment) item;
+                break;
+            }
+        }
+
+        if (equipment == null) {
+            throw new InventoryException(
+                    "Equipment ikke fundet."
+            );
+        }
+
+        EquipSlot slot = equipment.getSlot();
+
+        if (slot == EquipSlot.TWO_HANDED) {
+
+            if (mainHand != null || offHand != null) {
+                throw new InventoryException(
+                        "Fjern håndudstyr først."
+                );
+            }
+
+            twoHanded = equipment;
+            return;
+        }
+
+        if (twoHanded != null) {
+            throw new InventoryException(
+                    "Et tohåndsvåben er allerede udstyret."
+            );
+        }
+
+        if (slot == EquipSlot.MAIN_HAND) {
+            mainHand = equipment;
+        }
+
+        if (slot == EquipSlot.OFF_HAND) {
+            offHand = equipment;
+        }
     }
 
     public List<Item> getItems() {

@@ -1,10 +1,12 @@
 package org.example.ui;
 import org.example.repository.ItemRepository;
+import org.example.repository.InventoryState;
 import org.example.model.*;
 import org.example.service.InventoryService;
 import java.util.List;
 
 import java.util.Scanner;
+import org.example.util.InventoryException;
 
 public class InventoryUI {
 
@@ -33,6 +35,7 @@ public class InventoryUI {
             System.out.println("4. Søg item");
             System.out.println("5. Sortér inventory");
             System.out.println("6. Lås slots op");
+            System.out.println("7. Equip item");
             System.out.println("0. Afslut");
 
             System.out.print("Vælg: ");
@@ -69,6 +72,10 @@ public class InventoryUI {
                     unlockSlots();
                     break;
 
+                case 7:
+                    equipItem();
+                    break;
+
 
                 default:
                     System.out.println("Ugyldigt valg");
@@ -91,7 +98,7 @@ public class InventoryUI {
 
             case 1:
                 item = new Equipment(
-                        1,
+                        0,
                         "Laser Rifle",
                         7.5,
                         ItemCategory.WEAPON,
@@ -101,7 +108,7 @@ public class InventoryUI {
 
             case 2:
                 item = new Equipment(
-                        2,
+                       0,
                         "Explorer Helmet",
                         2.0,
                         ItemCategory.HELMET,
@@ -111,7 +118,7 @@ public class InventoryUI {
 
             case 3:
                 item = new Consumable(
-                        3,
+                        0,
                         "Energy Cell",
                         0.5,
                         ItemCategory.CONSUMABLE,
@@ -126,13 +133,46 @@ public class InventoryUI {
             if (added) {
 
                 saveInventory();
-
+                loadInventory();
                 System.out.println(item.getName() + " tilføjet.");
 
             } else {
 
                 System.out.println("Kunne ikke tilføje item.");
             }
+        }
+    }
+
+    private void equipItem() {
+
+        System.out.println("\nVælg item-ID:");
+
+        for (Item item :
+                inventoryService.getInventory().getItems()) {
+
+            if (item instanceof Equipment) {
+                System.out.println(
+                        item.getId() + " - "
+                                + item.getName());
+            }
+        }
+
+        int id = scanner.nextInt();
+        scanner.nextLine();
+
+        try {
+
+            inventoryService.equipItem(id);
+
+            System.out.println(
+                    "Item udstyret."
+            );
+
+        } catch (InventoryException e) {
+
+            System.out.println(
+                    e.getMessage()
+            );
         }
     }
 
@@ -155,8 +195,14 @@ public class InventoryUI {
         boolean removed = inventoryService.removeItem(id);
 
         if (removed) {
+
+            saveInventory();
+            loadInventory();
+
             System.out.println("Item fjernet.");
+
         } else {
+
             System.out.println("Item ikke fundet.");
         }
     }
@@ -171,10 +217,21 @@ public class InventoryUI {
             itemRepository.saveItem(item);
         }
 
+        itemRepository.saveInventoryState(
+                inventoryService.getAvailableSlots(),
+                inventoryService.getCredits()
+        );
+
         System.out.println("Inventory gemt.");
+
     }
 
     private void loadInventory() {
+
+        InventoryState state = itemRepository.loadInventoryState();
+
+        inventoryService.setAvailableSlots(state.availableSlots());
+        inventoryService.setCredits(state.credits());
 
         List<Item> loadedItems =
                 itemRepository.loadItems();
@@ -198,15 +255,17 @@ public class InventoryUI {
 
         System.out.println("Pris pr. slot: 4 credits");
 
-        System.out.print("Hvor mange slots vil du købe? ");
+        System.out.print(
+                "Hvor mange slots vil du købe? ");
 
         int amount = scanner.nextInt();
         scanner.nextLine();
 
-        boolean success =
-                inventoryService.unlockSlots(amount);
+        try {
 
-        if (success) {
+            inventoryService.unlockSlots(amount);
+
+            saveInventory();
 
             System.out.println("Slots købt!");
 
@@ -216,10 +275,10 @@ public class InventoryUI {
             System.out.println("Credits tilbage: "
                     + inventoryService.getCredits());
 
-        } else {
+        } catch (InventoryException e) {
 
             System.out.println(
-                    "Ikke nok credits eller for mange slots.");
+                    "Fejl: " + e.getMessage());
         }
     }
 
@@ -286,5 +345,23 @@ public class InventoryUI {
         System.out.println("Samlet vægt: "
                 + inventoryService.getTotalWeight()
                 + "/60.0 kg");
+
+        System.out.println("\n=== EQUIPPED ===");
+
+        System.out.println(
+                "Main Hand: "
+                        + inventoryService.getInventory()
+                        .getMainHand());
+
+        System.out.println(
+                "Off Hand: "
+                        + inventoryService.getInventory()
+                        .getOffHand());
+
+        System.out.println(
+                "Two Handed: "
+                        + inventoryService.getInventory()
+                        .getTwoHanded());
     }
+
 }
