@@ -1,7 +1,8 @@
 package org.example.ui;
-
+import org.example.repository.ItemRepository;
 import org.example.model.*;
 import org.example.service.InventoryService;
+import java.util.List;
 
 import java.util.Scanner;
 
@@ -9,10 +10,12 @@ public class InventoryUI {
 
     private Scanner scanner;
     private InventoryService inventoryService;
+    private ItemRepository itemRepository;
 
     public InventoryUI() {
         scanner = new Scanner(System.in);
         inventoryService = new InventoryService();
+        itemRepository = new ItemRepository();
     }
 
     public void start() {
@@ -28,7 +31,9 @@ public class InventoryUI {
             System.out.println("4. Søg item");
             System.out.println("5. Sortér inventory");
             System.out.println("6. Lås slots op");
-            System.out.println("7. Afslut");
+            System.out.println("7. Gem inventory");
+            System.out.println("8. Indlæs inventory");
+            System.out.println("0. Afslut");
 
             System.out.print("Vælg: ");
 
@@ -36,6 +41,9 @@ public class InventoryUI {
             scanner.nextLine();
 
             switch (choice) {
+                case 0:
+                    running = false;
+                    break;
 
                 case 1:
                     addItem();
@@ -62,8 +70,13 @@ public class InventoryUI {
                     break;
 
                 case 7:
-                    running = false;
+                    saveInventory();
                     break;
+
+                case 8:
+                    loadInventory();
+                    break;
+
 
                 default:
                     System.out.println("Ugyldigt valg");
@@ -143,6 +156,32 @@ public class InventoryUI {
             System.out.println("Item fjernet.");
         } else {
             System.out.println("Item ikke fundet.");
+        }
+    }
+
+    private void saveInventory() {
+
+        itemRepository.clearTable();
+
+        for (Item item :
+                inventoryService.getInventory().getItems()) {
+
+            itemRepository.saveItem(item);
+        }
+
+        System.out.println("Inventory gemt.");
+    }
+
+    private void loadInventory() {
+
+        List<Item> items =
+                itemRepository.loadItems();
+
+        System.out.println("\n=== ITEMS I DATABASE ===");
+
+        for (Item item : items) {
+
+            System.out.println(item);
         }
     }
 

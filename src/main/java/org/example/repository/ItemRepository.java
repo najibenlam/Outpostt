@@ -52,6 +52,20 @@ public class ItemRepository {
             e.printStackTrace();
         }
         }
+
+    public void clearTable() {
+
+        String sql = "DELETE FROM items";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
         public List<Item> loadItems() {
 
             List<Item> items = new ArrayList<>();
