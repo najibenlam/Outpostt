@@ -93,6 +93,14 @@ public class Inventory {
         items.sort(Comparator.comparing(Item::getName));
     }
 
+    public void clearItems() {
+        items.clear();
+    }
+
+    public void addLoadedItem(Item item) {
+        items.add(item);
+    }
+
     public void sortByWeight() {
         items.sort(Comparator.comparing(Item::getWeight));
     }

@@ -43,6 +43,14 @@ public class InventoryService {
         return inventory.getAvailableSlots();
     }
 
+    public void clearInventory() {
+        inventory.clearItems();
+    }
+
+    public void addLoadedItem(Item item) {
+        inventory.addLoadedItem(item);
+    }
+
     public void sortByName() {
         inventory.sortByName();
     }

@@ -16,6 +16,8 @@ public class InventoryUI {
         scanner = new Scanner(System.in);
         inventoryService = new InventoryService();
         itemRepository = new ItemRepository();
+
+        loadInventory();
     }
 
     public void start() {
@@ -31,8 +33,6 @@ public class InventoryUI {
             System.out.println("4. Søg item");
             System.out.println("5. Sortér inventory");
             System.out.println("6. Lås slots op");
-            System.out.println("7. Gem inventory");
-            System.out.println("8. Indlæs inventory");
             System.out.println("0. Afslut");
 
             System.out.print("Vælg: ");
@@ -69,14 +69,6 @@ public class InventoryUI {
                     unlockSlots();
                     break;
 
-                case 7:
-                    saveInventory();
-                    break;
-
-                case 8:
-                    loadInventory();
-                    break;
-
 
                 default:
                     System.out.println("Ugyldigt valg");
@@ -95,7 +87,7 @@ public class InventoryUI {
 
         Item item = null;
 
-        switch(choice) {
+        switch (choice) {
 
             case 1:
                 item = new Equipment(
@@ -128,9 +120,19 @@ public class InventoryUI {
                 break;
         }
 
-        if(item != null) {
-            inventoryService.addItem(item);
-            System.out.println(item.getName() + " tilføjet.");
+        if (item != null) {
+            boolean added = inventoryService.addItem(item);
+
+            if (added) {
+
+                saveInventory();
+
+                System.out.println(item.getName() + " tilføjet.");
+
+            } else {
+
+                System.out.println("Kunne ikke tilføje item.");
+            }
         }
     }
 
@@ -174,15 +176,19 @@ public class InventoryUI {
 
     private void loadInventory() {
 
-        List<Item> items =
+        List<Item> loadedItems =
                 itemRepository.loadItems();
 
-        System.out.println("\n=== ITEMS I DATABASE ===");
+        inventoryService.clearInventory();
 
-        for (Item item : items) {
-
-            System.out.println(item);
+        for (Item item : loadedItems) {
+            inventoryService.addLoadedItem(item);
         }
+
+        System.out.println(
+                loadedItems.size()
+                        + " items indlæst fra databasen."
+        );
     }
 
     private void unlockSlots() {
